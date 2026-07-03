@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>5-1. 댓글 작성/조회</title>
+</head>
+<body style="margin: 0; background: #e5e7eb; display: flex; justify-content: center; padding: 40px; gap: 40px; flex-wrap: wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+
+<!-- 메타 -->
+<div style="width: 100%; max-width: 800px; background: #fff; border-radius: 12px; padding: 24px; box-sizing: border-box; border-left: 4px solid #F59E0B;">
+  <div style="font-size: 12px; color: #6B7280; margin-bottom: 8px;">Epic 5 · Story 5.1 · 🟡 중간 · Step 2 (MVP+)</div>
+  <div style="font-size: 18px; font-weight: 700; color: #111; margin-bottom: 8px;">작품 댓글 작성/조회</div>
+  <div style="font-size: 14px; color: #374151; line-height: 1.6; margin-bottom: 12px;">작품 상세 댓글 탭에서 시간순 목록 조회 및 댓글 작성. 로그인 필요. 낙관적 업데이트 적용.</div>
+  <div style="font-size: 13px; font-weight: 600; color: #111; margin-bottom: 6px;">수용 기준</div>
+  <ul style="font-size: 13px; color: #374151; margin: 0; padding-left: 20px; line-height: 1.8;">
+    <li>시간순 댓글 목록 조회</li>
+    <li>댓글 작성 입력창 + 등록 버튼</li>
+    <li>비로그인 시 로그인 유도 메시지</li>
+    <li>등록 즉시 목록 반영 (낙관적 업데이트)</li>
+    <li>실패 시 재시도 안내</li>
+  </ul>
+</div>
+
+<!-- 비로그인 상태 -->
+<div>
+  <div style="font-size: 13px; color: #6B7280; margin-bottom: 8px; text-align: center;">① 비로그인 상태</div>
+  <div style="width: 360px; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #F3F4F6;">
+    <div style="width: 100%; height: 160px; background: linear-gradient(160deg, #1e3a5f, #2d6a9f);"></div>
+    <div style="display: flex; border-bottom: 1px solid #F3F4F6;">
+      <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; color: #6B7280;">작품 정보</div>
+      <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; color: #6B7280;">핫스팟 (3)</div>
+      <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; font-weight: 700; color: #111; border-bottom: 2px solid #111;">댓글</div>
+    </div>
+    <div style="padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+      <div style="font-size: 32px;">🔐</div>
+      <div style="font-size: 15px; font-weight: 600; color: #111;">로그인 후 감상을 남길 수 있어요</div>
+      <div style="font-size: 13px; color: #6B7280;">다른 감상자들의 이야기는 자유롭게 볼 수 있습니다.</div>
+      <button style="background: #111; color: #fff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px;">Google로 로그인</button>
+    </div>
+    <!-- 타인 댓글은 표시 -->
+    <div style="border-top: 1px solid #F3F4F6; padding: 16px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; gap: 10px;">
+        <div style="width: 36px; height: 36px; background: #E5E7EB; border-radius: 18px; flex-shrink: 0;"></div>
+        <div style="flex: 1;">
+          <div style="font-size: 13px; font-weight: 600; color: #111; margin-bottom: 2px;">예술애호가</div>
+          <div style="font-size: 13px; color: #374151; line-height: 20px;">빛의 변화를 이렇게 섬세하게 표현하다니 정말 놀랍네요.</div>
+          <div style="font-size: 11px; color: #9CA3AF; margin-top: 4px;">2시간 전</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 로그인 + 댓글 목록 -->
+<div>
+  <div style="font-size: 13px; color: #6B7280; margin-bottom: 8px; text-align: center;">② 로그인 상태 / 댓글 목록</div>
+  <div style="width: 360px; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #F3F4F6;">
+    <div style="width: 100%; height: 120px; background: linear-gradient(160deg, #1e3a5f, #2d6a9f);"></div>
+    <div style="display: flex; border-bottom: 1px solid #F3F4F6;">
+      <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; color: #6B7280;">작품 정보</div>
+      <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; color: #6B7280;">핫스팟 (3)</div>
+      <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; font-weight: 700; color: #111; border-bottom: 2px solid #111;">댓글 (3)</div>
+    </div>
+    <!-- 댓글 목록 -->
+    <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; gap: 10px;">
+        <div style="width: 36px; height: 36px; background: #DBEAFE; border-radius: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px;">나</div>
+        <div style="flex: 1;">
+          <div style="font-size: 13px; font-weight: 600; color: #111; margin-bottom: 2px;">나의 감상</div>
+          <div style="font-size: 13px; color: #374151; line-height: 20px;">직접 보면 더 감동적일 것 같아요.</div>
+          <div style="font-size: 11px; color: #9CA3AF; margin-top: 4px;">방금 전</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <div style="width: 36px; height: 36px; background: #E5E7EB; border-radius: 18px; flex-shrink: 0;"></div>
+        <div style="flex: 1;">
+          <div style="font-size: 13px; font-weight: 600; color: #111; margin-bottom: 2px;">예술애호가</div>
+          <div style="font-size: 13px; color: #374151; line-height: 20px;">빛의 변화를 이렇게 섬세하게 표현하다니 정말 놀랍네요.</div>
+          <div style="font-size: 11px; color: #9CA3AF; margin-top: 4px;">2시간 전</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <div style="width: 36px; height: 36px; background: #E5E7EB; border-radius: 18px; flex-shrink: 0;"></div>
+        <div style="flex: 1;">
+          <div style="font-size: 13px; font-weight: 600; color: #111; margin-bottom: 2px;">미술학도</div>
+          <div style="font-size: 13px; color: #374151; line-height: 20px;">색채 병치 기법이 이렇게 생생하게 느껴지다니!</div>
+          <div style="font-size: 11px; color: #9CA3AF; margin-top: 4px;">어제</div>
+        </div>
+      </div>
+    </div>
+    <!-- 입력창 -->
+    <div style="border-top: 1px solid #F3F4F6; padding: 12px 16px; display: flex; gap: 10px; align-items: center;">
+      <div style="flex: 1; background: #F3F4F6; border-radius: 20px; padding: 10px 16px; font-size: 14px; color: #9CA3AF;">첫 번째 감상을 남겨보세요...</div>
+      <button style="background: #111; color: #fff; border: none; width: 36px; height: 36px; border-radius: 18px; font-size: 16px; cursor: pointer; flex-shrink: 0;">↑</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

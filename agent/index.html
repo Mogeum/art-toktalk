@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>Art TokTalk — MVP 기능 명세</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #F3F4F6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 40px 24px; max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 22px; font-weight: 800; color: #111; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: #6B7280; margin-bottom: 28px; }
+
+    .step { margin-bottom: 28px; }
+    .step-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 5px 12px; border-radius: 6px; display: inline-block; margin-bottom: 14px; }
+    .s1 { background: #DBEAFE; color: #1D4ED8; }
+    .s2 { background: #FEF3C7; color: #B45309; }
+    .s3 { background: #F3F4F6; color: #6B7280; }
+
+    .epic-label { font-size: 13px; font-weight: 700; color: #374151; margin: 14px 0 6px; }
+    .divider { height: 1px; background: #E5E7EB; margin: 20px 0; }
+
+    .row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff; border-radius: 8px; margin-bottom: 5px; border: 1px solid #E5E7EB; text-decoration: none; color: inherit; }
+    .row:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .row.done { background: #F0FDF4; border-color: #BBF7D0; }
+    .row.partial { background: #FFFBEB; border-color: #FDE68A; }
+    .row.todo { background: #fff; }
+
+    .status { font-size: 14px; width: 20px; text-align: center; flex-shrink: 0; }
+    .issue-id { font-size: 11px; color: #9CA3AF; width: 36px; flex-shrink: 0; }
+    .issue-title { font-size: 14px; font-weight: 600; color: #111; flex: 1; }
+    .issue-note { font-size: 12px; color: #6B7280; }
+    .issue-note.warn { color: #D97706; }
+    .issue-note.bad { color: #DC2626; }
+    .badge { font-size: 10px; padding: 2px 8px; border-radius: 8px; flex-shrink: 0; }
+    .high { background: #FEE2E2; color: #DC2626; }
+    .mid { background: #FEF3C7; color: #D97706; }
+    .low { background: #F3F4F6; color: #6B7280; }
+    .wf-link { font-size: 11px; color: #2563EB; white-space: nowrap; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<h1>Art TokTalk — MVP 기능 명세</h1>
+<p class="subtitle">온라인 인터랙티브 그림 전시회 앱 · 기획 변경 시 이 파일과 화면 HTML을 함께 업데이트</p>
+<p style="font-size:12px; margin-bottom:20px;">
+  <a href="https://arttoktalk.atlassian.net/jira/software/projects/KAN/boards/1" target="_blank" style="color:#2563EB;">📋 Jira 보드</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Mogeum/art-toktalk/issues" target="_blank" style="color:#2563EB;">🐙 GitHub Issues</a>
+</p>
+
+<!-- Step 1 -->
+<div class="step">
+  <span class="step-label s1">🔵 Step 1 — MVP 핵심</span>
+
+  <div class="epic-label">Epic 1. 작품 목록 탐색</div>
+
+  <a class="row done" href="step1-mvp/epic1-browse/1-1-artwork-feed.html">
+    <span class="status">✅</span>
+    <span class="issue-id">1-1</span>
+    <span class="issue-title">메인 작품 피드 (카드 목록)</span>
+    <span class="badge high">높음</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <a class="row partial" href="step1-mvp/epic1-browse/1-1-artwork-feed.html">
+    <span class="status">⚠️</span>
+    <span class="issue-id">1-1-2</span>
+    <span class="issue-title">무한 스크롤 / 오류 재시도</span>
+    <span class="badge high">높음</span>
+    <span class="issue-note warn">로딩 스피너만 구현</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <a class="row done" href="step1-mvp/epic1-browse/1-2-search.html">
+    <span class="status">✅</span>
+    <span class="issue-id">1-2</span>
+    <span class="issue-title">작품/작가 검색 (디바운스 + 초기화)</span>
+    <span class="badge high">높음</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <a class="row todo" href="step1-mvp/epic1-browse/1-2-search.html">
+    <span class="status">⬜</span>
+    <span class="issue-id">1-2-2</span>
+    <span class="issue-title">검색 결과 탭 분류 (작품/전시회)</span>
+    <span class="badge high">높음</span>
+    <span class="issue-note bad">단일 목록만 표시</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <a class="row partial" href="step1-mvp/epic1-browse/1-3-filter.html">
+    <span class="status">⚠️</span>
+    <span class="issue-id">1-3</span>
+    <span class="issue-title">필터 칩 / 정렬 실제 동작</span>
+    <span class="badge high">높음</span>
+    <span class="issue-note warn">UI만 있고 필터링 로직 미구현</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <div class="epic-label">Epic 2. 작품 상세 감상</div>
+
+  <a class="row done" href="step1-mvp/epic2-artwork-detail/2-1-detail-panel.html">
+    <span class="status">✅</span>
+    <span class="issue-id">2-1</span>
+    <span class="issue-title">작품 상세 정보 패널 + 탭 구조</span>
+    <span class="badge high">높음</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <a class="row todo" href="step1-mvp/epic2-artwork-detail/2-2-pinch-zoom.html">
+    <span class="status">⬜</span>
+    <span class="issue-id">2-2</span>
+    <span class="issue-title">핀치 확대/축소 + 드래그 이동</span>
+    <span class="badge high">높음</span>
+    <span class="issue-note bad">미구현 (gesture-handler 설치됨)</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <div class="epic-label">Epic 3. 핫스팟 해설</div>
+
+  <a class="row done" href="step1-mvp/epic3-hotspot/3-1-hotspot-pin.html">
+    <span class="status">✅</span>
+    <span class="issue-id">3-1</span>
+    <span class="issue-title">핫스팟 핀 표시 + 바운스 애니메이션</span>
+    <span class="badge high">높음</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <a class="row partial" href="step1-mvp/epic3-hotspot/3-2-hotspot-detail.html">
+    <span class="status">⚠️</span>
+    <span class="issue-id">3-2</span>
+    <span class="issue-title">핫스팟 바텀시트 (더보기 + 확대 이미지)</span>
+    <span class="badge high">높음</span>
+    <span class="issue-note warn">기본 바텀시트 구현, 더보기·확대 이미지 미구현</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+</div>
+
+<div class="divider"></div>
+
+<!-- Step 2 -->
+<div class="step">
+  <span class="step-label s2">🟡 Step 2 — MVP+ (소셜)</span>
+
+  <div class="epic-label">Epic 5. 댓글</div>
+
+  <a class="row todo" href="step2-social/epic5-comments/5-1-comment-list.html">
+    <span class="status">⬜</span>
+    <span class="issue-id">5-1</span>
+    <span class="issue-title">댓글 목록 조회 + 작성</span>
+    <span class="badge mid">중간</span>
+    <span class="issue-note bad">탭 UI만, 기능 미구현</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <a class="row todo" href="#">
+    <span class="status">⬜</span>
+    <span class="issue-id">5-2</span>
+    <span class="issue-title">댓글 신고/필터링</span>
+    <span class="badge mid">중간</span>
+    <span class="issue-note bad">미구현</span>
+  </a>
+</div>
+
+<div class="divider"></div>
+
+<!-- Step 3 -->
+<div class="step">
+  <span class="step-label s3">⚪ Step 3 — Growth</span>
+
+  <div class="epic-label">Epic 4. 소셜 공유</div>
+
+  <a class="row todo" href="step3-growth/epic4-share/4-1-share.html">
+    <span class="status">⬜</span>
+    <span class="issue-id">4-1</span>
+    <span class="issue-title">작품/전시회 공유 (시스템 공유 시트)</span>
+    <span class="badge mid">중간</span>
+    <span class="issue-note bad">버튼 UI만, 공유 로직 미구현</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+
+  <div class="epic-label">Epic 6. 개인화 추천</div>
+
+  <a class="row todo" href="step3-growth/epic6-recommend/6-1-recommend.html">
+    <span class="status">⬜</span>
+    <span class="issue-id">6-1</span>
+    <span class="issue-title">감상 이력 기반 개인화 추천</span>
+    <span class="badge low">낮음</span>
+    <span class="issue-note bad">미구현</span>
+    <span class="wf-link">와이어프레임 →</span>
+  </a>
+</div>
+
+</body>
+</html>

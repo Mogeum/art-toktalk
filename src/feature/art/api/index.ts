@@ -1,18 +1,30 @@
 import { supabase } from '@/src/lib/supabase';
 import { Art } from '@/src/feature/art/models';
 
-export async function fetchArtworks(): Promise<Art[]> {
-  const { data, error } = await supabase
+export type SortOption = 'latest' | 'oldest';
+
+export interface FetchArtworksOptions {
+  tagNames?: string[];
+  sort?: SortOption;
+}
+
+export async function fetchArtworks(options: FetchArtworksOptions = {}): Promise<Art[]> {
+  const { tagNames = [], sort = 'latest' } = options;
+
+  let query = supabase
     .from('artworks')
     .select(`
       id, title, artist, year, description, image_url, location, medium, dimensions,
       tags:artwork_tags(tag:tags(id, name)),
       hotspots(id, art_id, x, y, title, summary, image_url)
-    `);
+    `)
+    .order('year', { ascending: sort === 'oldest' });
+
+  const { data, error } = await query;
 
   if (error) throw error;
 
-  return data.map((item: any) => ({
+  const mapped = data.map((item: any) => ({
     id: item.id,
     title: item.title,
     artist: item.artist,
@@ -33,6 +45,11 @@ export async function fetchArtworks(): Promise<Art[]> {
       imageUrl: h.image_url,
     })),
   }));
+
+  if (tagNames.length === 0) return mapped;
+  return mapped.filter((art) =>
+    tagNames.every((name) => art.tags.some((t: any) => t.name === name))
+  );
 }
 
 export async function searchArtworks(query: string): Promise<Art[]> {

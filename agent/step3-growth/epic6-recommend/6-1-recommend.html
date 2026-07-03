@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>6-1. 개인화 추천</title>
+</head>
+<body style="margin: 0; background: #e5e7eb; display: flex; justify-content: center; padding: 40px; gap: 40px; flex-wrap: wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+
+<!-- 메타 -->
+<div style="width: 100%; max-width: 800px; background: #fff; border-radius: 12px; padding: 24px; box-sizing: border-box; border-left: 4px solid #9CA3AF;">
+  <div style="font-size: 12px; color: #6B7280; margin-bottom: 8px;">Epic 6 · Story 6.1 · 🟢 낮음 · Step 3 (Growth)</div>
+  <div style="font-size: 18px; font-weight: 700; color: #111; margin-bottom: 8px;">개인화 추천 (작품/전시회)</div>
+  <div style="font-size: 14px; color: #374151; line-height: 1.6; margin-bottom: 12px;">감상 이력 + 선호(작가/사조/태그) 기반 작품/전시회 추천. 추천 근거 한 줄 표시.</div>
+  <div style="font-size: 13px; font-weight: 600; color: #111; margin-bottom: 6px;">수용 기준</div>
+  <ul style="font-size: 13px; color: #374151; margin: 0; padding-left: 20px; line-height: 1.8;">
+    <li>메인 화면에 '나를 위한 추천' 섹션 노출</li>
+    <li>추천 근거 한 줄 표시 (예: "인상주의 작품을 자주 감상해서")</li>
+    <li>추천 작품/전시회 카드로 표시</li>
+  </ul>
+</div>
+
+<!-- 추천 섹션이 있는 홈 -->
+<div>
+  <div style="font-size: 13px; color: #6B7280; margin-bottom: 8px; text-align: center;">홈 + 추천 섹션</div>
+  <div style="width: 360px; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid #F3F4F6;">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 20px; height: 56px; border-bottom: 1px solid #F3F4F6;">
+      <span style="font-size: 20px; font-weight: 800; color: #111;">아트 톡톡</span>
+      <div style="display: flex; gap: 12px;"><span>🔍</span><span>👤</span></div>
+    </div>
+    <!-- 추천 섹션 -->
+    <div style="padding: 16px 20px; border-bottom: 1px solid #F3F4F6;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+        <div style="font-size: 16px; font-weight: 700; color: #111;">나를 위한 추천</div>
+        <div style="font-size: 13px; color: #2563EB; cursor: pointer;">전체보기</div>
+      </div>
+      <div style="font-size: 12px; color: #6B7280; margin-bottom: 12px;">인상주의 작품을 자주 감상했어요</div>
+      <!-- 수평 스크롤 카드 -->
+      <div style="display: flex; gap: 12px; overflow-x: auto;">
+        <div style="flex-shrink: 0; width: 130px;">
+          <div style="width: 130px; height: 100px; background: linear-gradient(135deg, #dbeafe, #bfdbfe); border-radius: 10px; margin-bottom: 8px;"></div>
+          <div style="font-size: 13px; font-weight: 600; color: #111;">인상, 해돋이</div>
+          <div style="font-size: 11px; color: #6B7280;">클로드 모네</div>
+        </div>
+        <div style="flex-shrink: 0; width: 130px;">
+          <div style="width: 130px; height: 100px; background: linear-gradient(135deg, #fce7f3, #fbcfe8); border-radius: 10px; margin-bottom: 8px;"></div>
+          <div style="font-size: 13px; font-weight: 600; color: #111;">무용 수업</div>
+          <div style="font-size: 11px; color: #6B7280;">에드가 드가</div>
+        </div>
+        <div style="flex-shrink: 0; width: 130px;">
+          <div style="width: 130px; height: 100px; background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-radius: 10px; margin-bottom: 8px;"></div>
+          <div style="font-size: 13px; font-weight: 600; color: #111;">그랑드 자트</div>
+          <div style="font-size: 11px; color: #6B7280;">조르주 쇠라</div>
+        </div>
+      </div>
+    </div>
+    <!-- 일반 피드 -->
+    <div style="padding: 16px 20px;">
+      <div style="font-size: 16px; font-weight: 700; color: #111; margin-bottom: 12px;">전체 작품</div>
+      <div style="height: 160px; background: #F3F4F6; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #9CA3AF; font-size: 13px;">작품 목록 계속...</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
