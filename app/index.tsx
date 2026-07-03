@@ -4,28 +4,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useEffect, useState } from 'react';
 import Header from '@/src/components/Header';
 import ArtCard from '@/app/art/component/ArtCard';
-import { fetchArtworks, SortOption } from '@/src/feature/art/api';
+import { fetchArtworks } from '@/src/feature/art/api';
 import { Art } from '@/src/feature/art/models';
 
 const FILTERS = ['전체', '인상주의', '바로크', '현대미술', '르네상스', '낭만주의'];
-const SORTS: { label: string; value: SortOption }[] = [
-  { label: '최신순', value: 'latest' },
-  { label: '오래된순', value: 'oldest' },
-];
 
 export default function App() {
   const [artworks, setArtworks] = useState<Art[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState('전체');
-  const [activeSort, setActiveSort] = useState<SortOption>('latest');
 
   useEffect(() => {
     setLoading(true);
     const tagNames = activeFilter === '전체' ? [] : [activeFilter];
-    fetchArtworks({ tagNames, sort: activeSort })
+    fetchArtworks({ tagNames })
       .then(setArtworks)
       .finally(() => setLoading(false));
-  }, [activeFilter, activeSort]);
+  }, [activeFilter]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -54,13 +49,6 @@ export default function App() {
               </TouchableOpacity>
             )}
           />
-          <View style={styles.sortRow}>
-            {SORTS.map((s) => (
-              <TouchableOpacity key={s.value} onPress={() => setActiveSort(s.value)}>
-                <Text style={[styles.sortText, activeSort === s.value && styles.sortTextActive]}>{s.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
         </View>
         {loading ? (
           <ActivityIndicator style={{ marginTop: 40 }} color="#111111" />
@@ -97,9 +85,6 @@ const styles = StyleSheet.create({
   bannerSub: { fontSize: 13, color: '#6B7280' },
 
   filterRow: { borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
-  sortRow: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingBottom: 10 },
-  sortText: { fontSize: 12, color: '#9CA3AF', fontWeight: '500' },
-  sortTextActive: { color: '#111111', fontWeight: '700' },
   filterList: {},
   filterContent: { paddingHorizontal: 16, paddingVertical: 12 },
   filterChip: {
