@@ -1,0 +1,36 @@
+name: Jira 자동 완료
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  jira-transition:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: PR 제목에서 Jira 이슈 키 추출
+        id: extract
+        run: |
+          TITLE="${{ github.event.pull_request.title }}"
+          KEY=$(echo "$TITLE" | grep -oE '[A-Z]+-[0-9]+' | head -1)
+          echo "key=$KEY" >> $GITHUB_OUTPUT
+          echo "추출된 키: $KEY"
+
+      - name: Jira 이슈 완료 처리
+        if: steps.extract.outputs.key != ''
+        run: |
+          KEY="${{ steps.extract.outputs.key }}"
+          BASE_URL="${{ secrets.JIRA_BASE_URL }}"
+
+          # transition ID 41 = 완료
+          curl -s -X POST \
+            "$BASE_URL/rest/api/3/issue/$KEY/transitions" \
+            -u "${{ secrets.JIRA_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"transition":{"id":"41"}}' \
+            -w "\nHTTP Status: %{http_code}"
+
+          echo "✅ $KEY 완료 처리됨"
