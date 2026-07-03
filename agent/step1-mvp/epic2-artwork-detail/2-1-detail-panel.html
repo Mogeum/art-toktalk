@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>2-1. 작품 상세 정보 패널</title>
+</head>
+<body style="margin: 0; background: #e5e7eb; display: flex; justify-content: center; padding: 40px; gap: 40px; flex-wrap: wrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+
+<!-- 메타 -->
+<div style="width: 100%; max-width: 800px; background: #fff; border-radius: 12px; padding: 24px; box-sizing: border-box; border-left: 4px solid #7C3AED;">
+  <div style="font-size: 12px; color: #6B7280; margin-bottom: 8px;">Epic 2 · Story 2.1 · 🔴 높음 · Step 1 (MVP)</div>
+  <div style="font-size: 18px; font-weight: 700; color: #111; margin-bottom: 8px;">작품 상세 기본 정보 패널</div>
+  <div style="font-size: 14px; color: #374151; line-height: 1.6; margin-bottom: 12px;">작품 이미지 풀스크린 + 하단 기본 정보(작품명, 작가, 연도, 재료, 크기, 소장처) + 탭 구조(정보/핫스팟/댓글).</div>
+  <div style="font-size: 13px; font-weight: 600; color: #111; margin-bottom: 6px;">수용 기준</div>
+  <ul style="font-size: 13px; color: #374151; margin: 0; padding-left: 20px; line-height: 1.8;">
+    <li>작품 이미지 풀스크린 비율 자동 계산</li>
+    <li>작품명 / 작가 / 연도 / 재료 / 크기 표시</li>
+    <li>탭: 작품 정보 / 핫스팟 목록 / 댓글</li>
+    <li>이미지 탭 → UI 토글 (뒤로가기/공유 노출)</li>
+  </ul>
+</div>
+
+<!-- 작품 상세 화면 -->
+<div>
+  <div style="font-size: 13px; color: #6B7280; margin-bottom: 8px; text-align: center;">① UI 숨김 상태 (기본)</div>
+  <div style="width: 360px; background: #111; border-radius: 12px; overflow: hidden; border: 1px solid #F3F4F6;">
+    <!-- 작품 이미지 풀스크린 -->
+    <div style="width: 100%; height: 420px; background: linear-gradient(160deg, #1e3a5f, #2d6a9f, #4a9fd4); display: flex; align-items: center; justify-content: center; position: relative;">
+      <div style="color: rgba(255,255,255,0.3); font-size: 14px;">작품 이미지</div>
+    </div>
+    <!-- 정보 패널 -->
+    <div style="background: #fff; padding: 20px;">
+      <div style="font-size: 24px; font-weight: 700; color: #111; margin-bottom: 4px;">수련 (Water Lilies)</div>
+      <div style="font-size: 16px; color: #2563EB; font-weight: 500; margin-bottom: 20px;">클로드 모네</div>
+      <div style="display: flex; background: #F8F9FF; border-radius: 12px; padding: 16px; margin-bottom: 14px;">
+        <div style="flex: 1; text-align: center;">
+          <div style="font-size: 11px; color: #6B7280; margin-bottom: 4px;">연도</div>
+          <div style="font-size: 13px; font-weight: 600; color: #111;">1906</div>
+        </div>
+        <div style="width: 1px; background: #E5E7EB;"></div>
+        <div style="flex: 1; text-align: center;">
+          <div style="font-size: 11px; color: #6B7280; margin-bottom: 4px;">재료</div>
+          <div style="font-size: 13px; font-weight: 600; color: #111;">캔버스 유화</div>
+        </div>
+        <div style="width: 1px; background: #E5E7EB;"></div>
+        <div style="flex: 1; text-align: center;">
+          <div style="font-size: 11px; color: #6B7280; margin-bottom: 4px;">크기</div>
+          <div style="font-size: 13px; font-weight: 600; color: #111;">89×94cm</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <span style="font-size: 13px; color: #6B7280;">소장처</span>
+        <span style="font-size: 13px; color: #111; font-weight: 500;">시카고 미술관</span>
+      </div>
+      <!-- 탭 -->
+      <div style="display: flex; border-top: 1px solid #F3F4F6; border-bottom: 1px solid #F3F4F6; margin: 0 -20px 16px;">
+        <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; font-weight: 700; color: #111; border-bottom: 2px solid #111;">작품 정보</div>
+        <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; color: #6B7280;">핫스팟 (3)</div>
+        <div style="flex: 1; padding: 14px; text-align: center; font-size: 14px; color: #6B7280;">댓글</div>
+      </div>
+      <div style="font-size: 15px; color: #374151; line-height: 26px;">모네는 파리 근교 지베르니의 자택 정원에 조성한 연못을 주제로 약 250점의 수련 연작을 제작하였습니다. 빛의 변화에 따른 색채와 반영을 포착하여 추상 표현주의의 선구자로 평가받습니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- UI 표시 상태 -->
+<div>
+  <div style="font-size: 13px; color: #6B7280; margin-bottom: 8px; text-align: center;">② UI 표시 상태 (이미지 탭)</div>
+  <div style="width: 360px; background: #111; border-radius: 12px; overflow: hidden; border: 1px solid #F3F4F6;">
+    <div style="width: 100%; height: 420px; background: linear-gradient(160deg, #1e3a5f, #2d6a9f, #4a9fd4); position: relative;">
+      <!-- 오버레이 헤더 -->
+      <div style="position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 16px; background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent);">
+        <div style="color: #fff; font-size: 22px; cursor: pointer;">←</div>
+        <div style="color: #fff; font-size: 20px; cursor: pointer;">↗</div>
+      </div>
+      <!-- 딤 처리 -->
+      <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.25);"></div>
+      <!-- 핫스팟 핀 미리보기 -->
+      <div style="position: absolute; top: 40%; left: 35%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+        <div style="color: rgba(255,255,255,0.9); font-size: 24px;">💬</div>
+      </div>
+      <div style="position: absolute; top: 60%; left: 60%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+        <div style="color: rgba(255,255,255,0.9); font-size: 24px;">💬</div>
+      </div>
+    </div>
+    <div style="background: #fff; padding: 20px;">
+      <div style="font-size: 24px; font-weight: 700; color: #111; margin-bottom: 4px;">수련 (Water Lilies)</div>
+      <div style="font-size: 16px; color: #2563EB; font-weight: 500;">클로드 모네</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
