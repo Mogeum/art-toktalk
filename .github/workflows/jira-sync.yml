@@ -1,13 +1,12 @@
-name: Jira 자동 완료
+name: Jira 상태 동기화
 
 on:
   pull_request:
-    types: [closed]
+    types: [opened, reopened, closed]
     branches: [main]
 
 jobs:
   jira-transition:
-    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
@@ -19,18 +18,33 @@ jobs:
           echo "key=$KEY" >> $GITHUB_OUTPUT
           echo "추출된 키: $KEY"
 
-      - name: Jira 이슈 완료 처리
-        if: steps.extract.outputs.key != ''
+      - name: Jira 이슈 진행 중 처리 (PR 오픈)
+        if: |
+          steps.extract.outputs.key != '' &&
+          github.event.action == 'opened' || github.event.action == 'reopened'
         run: |
           KEY="${{ steps.extract.outputs.key }}"
-          BASE_URL="${{ secrets.JIRA_BASE_URL }}"
+          # transition ID 21 = 진행 중
+          curl -s -X POST \
+            "${{ secrets.JIRA_BASE_URL }}/rest/api/3/issue/$KEY/transitions" \
+            -u "${{ secrets.JIRA_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"transition":{"id":"21"}}' \
+            -w "\nHTTP Status: %{http_code}"
+          echo "🔄 $KEY 진행 중 처리됨"
 
+      - name: Jira 이슈 완료 처리 (PR 머지)
+        if: |
+          steps.extract.outputs.key != '' &&
+          github.event.action == 'closed' &&
+          github.event.pull_request.merged == true
+        run: |
+          KEY="${{ steps.extract.outputs.key }}"
           # transition ID 41 = 완료
           curl -s -X POST \
-            "$BASE_URL/rest/api/3/issue/$KEY/transitions" \
+            "${{ secrets.JIRA_BASE_URL }}/rest/api/3/issue/$KEY/transitions" \
             -u "${{ secrets.JIRA_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
             -H "Content-Type: application/json" \
             -d '{"transition":{"id":"41"}}' \
             -w "\nHTTP Status: %{http_code}"
-
           echo "✅ $KEY 완료 처리됨"
