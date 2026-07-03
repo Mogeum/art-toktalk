@@ -14,37 +14,35 @@ jobs:
         id: extract
         run: |
           TITLE="${{ github.event.pull_request.title }}"
-          KEY=$(echo "$TITLE" | grep -oE '[A-Z]+-[0-9]+' | head -1)
-          echo "key=$KEY" >> $GITHUB_OUTPUT
-          echo "추출된 키: $KEY"
+          KEYS=$(echo "$TITLE" | grep -oE '[A-Z]+-[0-9]+' | tr '\n' ' ')
+          echo "keys=$KEYS" >> $GITHUB_OUTPUT
+          echo "추출된 키: $KEYS"
 
       - name: Jira 이슈 진행 중 처리 (PR 오픈)
         if: |
-          steps.extract.outputs.key != '' &&
-          github.event.action == 'opened' || github.event.action == 'reopened'
+          steps.extract.outputs.keys != '' &&
+          (github.event.action == 'opened' || github.event.action == 'reopened')
         run: |
-          KEY="${{ steps.extract.outputs.key }}"
-          # transition ID 21 = 진행 중
-          curl -s -X POST \
-            "${{ secrets.JIRA_BASE_URL }}/rest/api/3/issue/$KEY/transitions" \
-            -u "${{ secrets.JIRA_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            -d '{"transition":{"id":"21"}}' \
-            -w "\nHTTP Status: %{http_code}"
-          echo "🔄 $KEY 진행 중 처리됨"
+          for KEY in ${{ steps.extract.outputs.keys }}; do
+            curl -s -X POST \
+              "${{ secrets.JIRA_BASE_URL }}/rest/api/3/issue/$KEY/transitions" \
+              -u "${{ secrets.JIRA_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+              -H "Content-Type: application/json" \
+              -d '{"transition":{"id":"21"}}'
+            echo "🔄 $KEY 진행 중 처리됨"
+          done
 
       - name: Jira 이슈 완료 처리 (PR 머지)
         if: |
-          steps.extract.outputs.key != '' &&
+          steps.extract.outputs.keys != '' &&
           github.event.action == 'closed' &&
           github.event.pull_request.merged == true
         run: |
-          KEY="${{ steps.extract.outputs.key }}"
-          # transition ID 41 = 완료
-          curl -s -X POST \
-            "${{ secrets.JIRA_BASE_URL }}/rest/api/3/issue/$KEY/transitions" \
-            -u "${{ secrets.JIRA_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
-            -H "Content-Type: application/json" \
-            -d '{"transition":{"id":"41"}}' \
-            -w "\nHTTP Status: %{http_code}"
-          echo "✅ $KEY 완료 처리됨"
+          for KEY in ${{ steps.extract.outputs.keys }}; do
+            curl -s -X POST \
+              "${{ secrets.JIRA_BASE_URL }}/rest/api/3/issue/$KEY/transitions" \
+              -u "${{ secrets.JIRA_EMAIL }}:${{ secrets.JIRA_API_TOKEN }}" \
+              -H "Content-Type: application/json" \
+              -d '{"transition":{"id":"41"}}'
+            echo "✅ $KEY 완료 처리됨"
+          done
