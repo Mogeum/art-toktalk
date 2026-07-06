@@ -12,13 +12,16 @@ const FILTERS = ['전체', '인상주의', '바로크', '현대미술', '르네�
 export default function App() {
   const [artworks, setArtworks] = useState<Art[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState('전체');
 
   useEffect(() => {
     setLoading(true);
+    setError(null);
     const tagNames = activeFilter === '전체' ? [] : [activeFilter];
     fetchArtworks({ tagNames })
       .then(setArtworks)
+      .catch(() => setError('작품을 불러오지 못했습니다. 다시 시도해주세요.'))
       .finally(() => setLoading(false));
   }, [activeFilter]);
 
@@ -52,6 +55,8 @@ export default function App() {
         </View>
         {loading ? (
           <ActivityIndicator style={{ marginTop: 40 }} color="#111111" />
+        ) : error ? (
+          <Text style={styles.errorText}>{error}</Text>
         ) : (
           artworks.map((artwork) => (
             <ArtCard key={artwork.id} artwork={artwork} />
@@ -97,4 +102,5 @@ const styles = StyleSheet.create({
   filterChipActive: { backgroundColor: '#111111' },
   filterText: { fontSize: 13, fontWeight: '500', color: '#6B7280' },
   filterTextActive: { color: '#FFFFFF' },
+  errorText: { textAlign: 'center', marginTop: 40, color: '#DC2626', fontSize: 14 },
 });
