@@ -2,7 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ScrollView, View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, clamp } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, clamp, runOnJS } from 'react-native-reanimated';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -49,17 +49,23 @@ export default function ArtDetail() {
   const savedTranslateX = useSharedValue(0);
   const savedTranslateY = useSharedValue(0);
 
+  const resetTransform = () => {
+    scale.value = withTiming(1, { duration: 250 });
+    savedScale.value = 1;
+    translateX.value = withTiming(0, { duration: 250 });
+    translateY.value = withTiming(0, { duration: 250 });
+    savedTranslateX.value = 0;
+    savedTranslateY.value = 0;
+  };
+
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
       scale.value = clamp(savedScale.value * e.scale, 1, 4);
     })
     .onEnd(() => {
       savedScale.value = scale.value;
-      if (scale.value === 1) {
-        translateX.value = 0;
-        translateY.value = 0;
-        savedTranslateX.value = 0;
-        savedTranslateY.value = 0;
+      if (scale.value <= 1) {
+        runOnJS(resetTransform)();
       }
     });
 
@@ -75,7 +81,21 @@ export default function ArtDetail() {
       savedTranslateY.value = translateY.value;
     });
 
-  const composed = Gesture.Simultaneous(pinchGesture, panGesture);
+  const doubleTapGesture = Gesture.Tap()
+    .numberOfTaps(2)
+    .onEnd(() => {
+      if (scale.value > 1) {
+        runOnJS(resetTransform)();
+      } else {
+        scale.value = withTiming(2, { duration: 250 });
+        savedScale.value = 2;
+      }
+    });
+
+  const composed = Gesture.Simultaneous(
+    Gesture.Race(doubleTapGesture, panGesture),
+    pinchGesture
+  );
 
   const imageAnimStyle = useAnimatedStyle(() => ({
     transform: [
