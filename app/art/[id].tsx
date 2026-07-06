@@ -2,7 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ScrollView, View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, clamp } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, clamp, runOnJS } from 'react-native-reanimated';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -44,6 +44,19 @@ export default function ArtDetail() {
 
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
+  const translateX = useSharedValue(0);
+  const translateY = useSharedValue(0);
+  const savedTranslateX = useSharedValue(0);
+  const savedTranslateY = useSharedValue(0);
+
+  const resetTransform = () => {
+    scale.value = withTiming(1, { duration: 250 });
+    savedScale.value = 1;
+    translateX.value = withTiming(0, { duration: 250 });
+    translateY.value = withTiming(0, { duration: 250 });
+    savedTranslateX.value = 0;
+    savedTranslateY.value = 0;
+  };
 
   const pinchGesture = Gesture.Pinch()
     .onUpdate((e) => {
@@ -51,10 +64,45 @@ export default function ArtDetail() {
     })
     .onEnd(() => {
       savedScale.value = scale.value;
+      if (scale.value <= 1) {
+        runOnJS(resetTransform)();
+      }
     });
 
+  const panGesture = Gesture.Pan()
+    .onUpdate((e) => {
+      if (scale.value > 1) {
+        translateX.value = savedTranslateX.value + e.translationX;
+        translateY.value = savedTranslateY.value + e.translationY;
+      }
+    })
+    .onEnd(() => {
+      savedTranslateX.value = translateX.value;
+      savedTranslateY.value = translateY.value;
+    });
+
+  const doubleTapGesture = Gesture.Tap()
+    .numberOfTaps(2)
+    .onEnd(() => {
+      if (scale.value > 1) {
+        runOnJS(resetTransform)();
+      } else {
+        scale.value = withTiming(2, { duration: 250 });
+        savedScale.value = 2;
+      }
+    });
+
+  const composed = Gesture.Simultaneous(
+    Gesture.Race(doubleTapGesture, panGesture),
+    pinchGesture
+  );
+
   const imageAnimStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [
+      { translateX: translateX.value },
+      { translateY: translateY.value },
+      { scale: scale.value },
+    ],
   }));
 
   useEffect(() => {
@@ -104,7 +152,7 @@ export default function ArtDetail() {
 
         <ScrollView showsVerticalScrollIndicator={false} bounces>
           <GestureHandlerRootView>
-            <GestureDetector gesture={pinchGesture}>
+            <GestureDetector gesture={composed}>
               <TouchableOpacity activeOpacity={1} onPress={() => setShowUI((prev) => !prev)} style={styles.imageContainer}>
                 <Animated.Image
                   source={{ uri: artwork.imageUrl }}
