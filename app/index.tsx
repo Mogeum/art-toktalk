@@ -8,17 +8,18 @@ import { fetchArtworks } from '@/src/feature/art/api';
 import { Art } from '@/src/feature/art/models';
 
 const FILTERS = ['전체', '인상주의', '바로크', '현대미술', '르네상스', '낭만주의'];
+const ALL_FILTER = FILTERS[0];
 
 export default function App() {
   const [artworks, setArtworks] = useState<Art[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeFilter, setActiveFilter] = useState('전체');
+  const [activeFilter, setActiveFilter] = useState(ALL_FILTER);
 
   useEffect(() => {
     setLoading(true);
     setError(null);
-    const tagNames = activeFilter === '전체' ? [] : [activeFilter];
+    const tagNames = activeFilter === ALL_FILTER ? [] : [activeFilter];
     fetchArtworks({ tagNames })
       .then(setArtworks)
       .catch(() => setError('작품을 불러오지 못했습니다. 다시 시도해주세요.'))
