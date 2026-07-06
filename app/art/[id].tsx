@@ -2,8 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ScrollView, View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, clamp } from 'react-native-reanimated';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { fetchArtwork } from '@/src/feature/art/api';
@@ -41,49 +40,6 @@ export default function ArtDetail() {
   const [selectedHotspot, setSelectedHotspot] = useState<HotSpot | null>(null);
   const [activeTab, setActiveTab] = useState<'info' | 'hotspot' | 'comment'>('info');
   const [showUI, setShowUI] = useState(false);
-
-  const scale = useSharedValue(1);
-  const savedScale = useSharedValue(1);
-  const translateX = useSharedValue(0);
-  const translateY = useSharedValue(0);
-  const savedTranslateX = useSharedValue(0);
-  const savedTranslateY = useSharedValue(0);
-
-  const pinchGesture = Gesture.Pinch()
-    .onUpdate((e) => {
-      scale.value = clamp(savedScale.value * e.scale, 1, 4);
-    })
-    .onEnd(() => {
-      savedScale.value = scale.value;
-      if (scale.value === 1) {
-        translateX.value = 0;
-        translateY.value = 0;
-        savedTranslateX.value = 0;
-        savedTranslateY.value = 0;
-      }
-    });
-
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (scale.value > 1) {
-        translateX.value = savedTranslateX.value + e.translationX;
-        translateY.value = savedTranslateY.value + e.translationY;
-      }
-    })
-    .onEnd(() => {
-      savedTranslateX.value = translateX.value;
-      savedTranslateY.value = translateY.value;
-    });
-
-  const composed = Gesture.Simultaneous(pinchGesture, panGesture);
-
-  const imageAnimStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
-      { scale: scale.value },
-    ],
-  }));
 
   useEffect(() => {
     fetchArtwork(Number(id))
@@ -131,30 +87,26 @@ export default function ArtDetail() {
         )}
 
         <ScrollView showsVerticalScrollIndicator={false} bounces>
-          <GestureHandlerRootView>
-            <GestureDetector gesture={composed}>
-              <TouchableOpacity activeOpacity={1} onPress={() => setShowUI((prev) => !prev)} style={styles.imageContainer}>
-                <Animated.Image
-                  source={{ uri: artwork.imageUrl }}
-                  style={[styles.detailImage, { aspectRatio: imageRatio }, imageAnimStyle]}
-                  resizeMode="cover"
+          <TouchableOpacity activeOpacity={1} onPress={() => setShowUI((prev) => !prev)} style={styles.imageContainer}>
+            <Image
+              source={{ uri: artwork.imageUrl }}
+              style={[styles.detailImage, { aspectRatio: imageRatio }]}
+              resizeMode="cover"
+            />
+            {showUI && <View style={styles.imageDim} />}
+            {showUI &&
+              artwork.hotspots.map((hotspot) => (
+                <HotspotPin
+                  key={hotspot.id}
+                  x={hotspot.x}
+                  y={hotspot.y}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    setSelectedHotspot(hotspot);
+                  }}
                 />
-                {showUI && <View style={styles.imageDim} />}
-                {showUI &&
-                  artwork.hotspots.map((hotspot) => (
-                    <HotspotPin
-                      key={hotspot.id}
-                      x={hotspot.x}
-                      y={hotspot.y}
-                      onPress={(e) => {
-                        e.stopPropagation();
-                        setSelectedHotspot(hotspot);
-                      }}
-                    />
-                  ))}
-              </TouchableOpacity>
-            </GestureDetector>
-          </GestureHandlerRootView>
+              ))}
+          </TouchableOpacity>
 
           <View style={styles.detailInfo}>
             <Text style={styles.detailTitle}>{artwork.title}</Text>
