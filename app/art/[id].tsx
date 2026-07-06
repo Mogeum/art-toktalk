@@ -2,7 +2,8 @@ import { StatusBar } from 'expo-status-bar';
 import { ScrollView, View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
 import { useState, useEffect } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, clamp } from 'react-native-reanimated';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
 
 import { fetchArtwork } from '@/src/feature/art/api';
@@ -40,6 +41,21 @@ export default function ArtDetail() {
   const [selectedHotspot, setSelectedHotspot] = useState<HotSpot | null>(null);
   const [activeTab, setActiveTab] = useState<'info' | 'hotspot' | 'comment'>('info');
   const [showUI, setShowUI] = useState(false);
+
+  const scale = useSharedValue(1);
+  const savedScale = useSharedValue(1);
+
+  const pinchGesture = Gesture.Pinch()
+    .onUpdate((e) => {
+      scale.value = clamp(savedScale.value * e.scale, 1, 4);
+    })
+    .onEnd(() => {
+      savedScale.value = scale.value;
+    });
+
+  const imageAnimStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
 
   useEffect(() => {
     fetchArtwork(Number(id))
@@ -87,26 +103,30 @@ export default function ArtDetail() {
         )}
 
         <ScrollView showsVerticalScrollIndicator={false} bounces>
-          <TouchableOpacity activeOpacity={1} onPress={() => setShowUI((prev) => !prev)} style={styles.imageContainer}>
-            <Image
-              source={{ uri: artwork.imageUrl }}
-              style={[styles.detailImage, { aspectRatio: imageRatio }]}
-              resizeMode="cover"
-            />
-            {showUI && <View style={styles.imageDim} />}
-            {showUI &&
-              artwork.hotspots.map((hotspot) => (
-                <HotspotPin
-                  key={hotspot.id}
-                  x={hotspot.x}
-                  y={hotspot.y}
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    setSelectedHotspot(hotspot);
-                  }}
+          <GestureHandlerRootView>
+            <GestureDetector gesture={pinchGesture}>
+              <TouchableOpacity activeOpacity={1} onPress={() => setShowUI((prev) => !prev)} style={styles.imageContainer}>
+                <Animated.Image
+                  source={{ uri: artwork.imageUrl }}
+                  style={[styles.detailImage, { aspectRatio: imageRatio }, imageAnimStyle]}
+                  resizeMode="cover"
                 />
-              ))}
-          </TouchableOpacity>
+                {showUI && <View style={styles.imageDim} />}
+                {showUI &&
+                  artwork.hotspots.map((hotspot) => (
+                    <HotspotPin
+                      key={hotspot.id}
+                      x={hotspot.x}
+                      y={hotspot.y}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        setSelectedHotspot(hotspot);
+                      }}
+                    />
+                  ))}
+              </TouchableOpacity>
+            </GestureDetector>
+          </GestureHandlerRootView>
 
           <View style={styles.detailInfo}>
             <Text style={styles.detailTitle}>{artwork.title}</Text>
