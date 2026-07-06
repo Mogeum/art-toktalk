@@ -23,6 +23,7 @@ export async function fetchArtworks(options: FetchArtworksOptions = {}): Promise
   const { data, error } = await query;
 
   if (error) throw error;
+  if (!data) return [];
 
   const mapped = data.map((item: any) => ({
     id: item.id,
@@ -65,6 +66,7 @@ export async function searchArtworks(query: string): Promise<Art[]> {
     .or(`title.ilike.%${query}%,artist.ilike.%${query}%`);
 
   if (error) throw error;
+  if (!data) return [];
 
   return data.map((item: any) => ({
     id: item.id,
