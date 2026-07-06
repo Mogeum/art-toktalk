@@ -34,7 +34,7 @@ export async function fetchArtworks(options: FetchArtworksOptions = {}): Promise
     location: item.location,
     medium: item.medium,
     dimensions: item.dimensions,
-    tags: item.tags.map((t: any) => t.tag),
+    tags: item.tags.map((t: any) => t.tag).filter(Boolean),
     hotspots: item.hotspots.map((h: any) => ({
       id: h.id,
       artId: h.art_id,
@@ -76,7 +76,7 @@ export async function searchArtworks(query: string): Promise<Art[]> {
     location: item.location,
     medium: item.medium,
     dimensions: item.dimensions,
-    tags: item.tags.map((t: any) => t.tag),
+    tags: item.tags.map((t: any) => t.tag).filter(Boolean),
     hotspots: item.hotspots.map((h: any) => ({
       id: h.id,
       artId: h.art_id,
