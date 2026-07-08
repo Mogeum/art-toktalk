@@ -1,9 +1,9 @@
 import { StatusBar } from 'expo-status-bar';
-import { ScrollView, View, Text, Image, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
-import { useState, useEffect } from 'react';
-import { useLocalSearchParams, router } from 'expo-router';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, clamp, runOnJS } from 'react-native-reanimated';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ScrollView, View, Text, Image, TouchableOpacity, Pressable, StyleSheet, ActivityIndicator, Modal, Alert } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useState, useEffect, useRef } from 'react';
+import { useLocalSearchParams, router, useNavigation } from 'expo-router';
+import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 
 import { fetchArtwork } from '@/src/feature/art/api';
@@ -35,75 +35,26 @@ function HotspotPin({ x, y, onPress }: { x: number; y: number; onPress: (e: any)
 
 export default function ArtDetail() {
   const { id } = useLocalSearchParams();
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const [artwork, setArtwork] = useState<Art | null>(null);
   const [loading, setLoading] = useState(true);
   const [imageRatio, setImageRatio] = useState<number>(1);
   const [selectedHotspot, setSelectedHotspot] = useState<HotSpot | null>(null);
   const [activeTab, setActiveTab] = useState<'info' | 'hotspot' | 'comment'>('info');
   const [showUI, setShowUI] = useState(false);
+  const [showFullImage, setShowFullImage] = useState(false);
+  const lastTap = useRef(0);
 
-  const scale = useSharedValue(1);
-  const savedScale = useSharedValue(1);
-  const translateX = useSharedValue(0);
-  const translateY = useSharedValue(0);
-  const savedTranslateX = useSharedValue(0);
-  const savedTranslateY = useSharedValue(0);
-
-  const resetTransform = () => {
-    scale.value = withTiming(1, { duration: 250 });
-    savedScale.value = 1;
-    translateX.value = withTiming(0, { duration: 250 });
-    translateY.value = withTiming(0, { duration: 250 });
-    savedTranslateX.value = 0;
-    savedTranslateY.value = 0;
+  const handleImagePress = () => {
+    const now = Date.now();
+    if (now - lastTap.current < 300) {
+      setShowFullImage(true);
+    } else {
+      setShowUI((prev) => !prev);
+    }
+    lastTap.current = now;
   };
-
-  const pinchGesture = Gesture.Pinch()
-    .onUpdate((e) => {
-      scale.value = clamp(savedScale.value * e.scale, 1, 4);
-    })
-    .onEnd(() => {
-      savedScale.value = scale.value;
-      if (scale.value <= 1) {
-        runOnJS(resetTransform)();
-      }
-    });
-
-  const panGesture = Gesture.Pan()
-    .onUpdate((e) => {
-      if (scale.value > 1) {
-        translateX.value = savedTranslateX.value + e.translationX;
-        translateY.value = savedTranslateY.value + e.translationY;
-      }
-    })
-    .onEnd(() => {
-      savedTranslateX.value = translateX.value;
-      savedTranslateY.value = translateY.value;
-    });
-
-  const doubleTapGesture = Gesture.Tap()
-    .numberOfTaps(2)
-    .onEnd(() => {
-      if (scale.value > 1) {
-        runOnJS(resetTransform)();
-      } else {
-        scale.value = withTiming(2, { duration: 250 });
-        savedScale.value = 2;
-      }
-    });
-
-  const composed = Gesture.Simultaneous(
-    Gesture.Race(doubleTapGesture, panGesture),
-    pinchGesture
-  );
-
-  const imageAnimStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: translateX.value },
-      { translateY: translateY.value },
-      { scale: scale.value },
-    ],
-  }));
 
   useEffect(() => {
     fetchArtwork(Number(id))
@@ -133,48 +84,46 @@ export default function ArtDetail() {
         <StatusBar style="light" />
 
         {showUI && (
-          <View style={styles.detailHeader}>
-            <TouchableOpacity
+          <View style={[styles.detailHeader, { paddingTop: insets.top }]}>
+            <Pressable
               onPress={() => {
-                router.back();
-                setSelectedHotspot(null);
-                setActiveTab('info');
+                if (navigation.canGoBack()) {
+                  navigation.goBack();
+                } else {
+                  router.replace('/');
+                }
               }}
               style={styles.backButton}
             >
               <Text style={styles.backIcon}>←</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.shareButton}>
+            </Pressable>
+            <Pressable style={styles.shareButton} onPress={() => Alert.alert('공유')}>
               <Text style={styles.shareIcon}>↗</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
 
         <ScrollView showsVerticalScrollIndicator={false} bounces>
-          <GestureHandlerRootView>
-            <GestureDetector gesture={composed}>
-              <TouchableOpacity activeOpacity={1} onPress={() => setShowUI((prev) => !prev)} style={styles.imageContainer}>
-                <Animated.Image
-                  source={{ uri: artwork.imageUrl }}
-                  style={[styles.detailImage, { aspectRatio: imageRatio }, imageAnimStyle]}
-                  resizeMode="cover"
+          <TouchableOpacity activeOpacity={1} onPress={handleImagePress} style={styles.imageContainer}>
+            <Image
+              source={{ uri: artwork.imageUrl }}
+              style={[styles.detailImage, { aspectRatio: imageRatio }]}
+              resizeMode="cover"
+            />
+            {showUI && <View style={styles.imageDim} />}
+            {showUI &&
+              artwork.hotspots.map((hotspot) => (
+                <HotspotPin
+                  key={hotspot.id}
+                  x={hotspot.x}
+                  y={hotspot.y}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    setSelectedHotspot(hotspot);
+                  }}
                 />
-                {showUI && <View style={styles.imageDim} />}
-                {showUI &&
-                  artwork.hotspots.map((hotspot) => (
-                    <HotspotPin
-                      key={hotspot.id}
-                      x={hotspot.x}
-                      y={hotspot.y}
-                      onPress={(e) => {
-                        e.stopPropagation();
-                        setSelectedHotspot(hotspot);
-                      }}
-                    />
-                  ))}
-              </TouchableOpacity>
-            </GestureDetector>
-          </GestureHandlerRootView>
+              ))}
+          </TouchableOpacity>
 
           <View style={styles.detailInfo}>
             <Text style={styles.detailTitle}>{artwork.title}</Text>
@@ -257,31 +206,36 @@ export default function ArtDetail() {
             </View>
           </View>
         )}
+
+        <Modal visible={showFullImage} transparent animationType="fade">
+          <TouchableOpacity style={styles.fullImageOverlay} activeOpacity={1} onPress={() => setShowFullImage(false)}>
+            <Image
+              source={{ uri: artwork.imageUrl }}
+              style={styles.fullImage}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        </Modal>
       </View>
     );
   }
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FFFFFF', overflow: 'hidden', maxWidth: '100%' },
+  container: { flex: 1, backgroundColor: '#FFFFFF', maxWidth: '100%' },
   detailHeader: {
-    position: 'relative',
-    top: 0,
-    left: 0,
-    right: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingBottom: 8,
     backgroundColor: '#FFFFFF',
     borderBottomWidth: 1,
     borderBottomColor: '#F3F4F6',
-    zIndex: 10,
   },
-  backButton: { padding: 8 },
+  backButton: { padding: 6 },
   backIcon: { fontSize: 22, color: '#111111' },
-  shareButton: { padding: 8 },
+  shareButton: { padding: 6 },
   shareIcon: { fontSize: 20, color: '#111111' },
 
   scrollHint: {
@@ -385,4 +339,12 @@ const styles = StyleSheet.create({
   sheetBody: { fontSize: 15, color: '#374151', lineHeight: 26, marginBottom: 24 },
   closeButton: { backgroundColor: '#111111', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
   closeText: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+
+  fullImageOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fullImage: { width: '100%', height: '100%' },
 });

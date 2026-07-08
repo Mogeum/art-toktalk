@@ -21,6 +21,9 @@ export default function RootLayout() {
     if (!navigationState?.key || !target) return;
     router.replace(target);
   }, [navigationState?.key, target]);
-
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="art/[id]" options={{ headerShown: false, gestureEnabled: true }} />
+    </Stack>
+  );
 }
