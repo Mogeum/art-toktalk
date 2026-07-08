@@ -39,6 +39,7 @@ export default function SearchPage() {
     setSearched(true);
     searchArtworks(debouncedQuery)
       .then(setResults)
+      .catch(() => setResults([]))
       .finally(() => setLoading(false));
   }, [debouncedQuery]);
 
